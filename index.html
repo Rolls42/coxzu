@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050507">
+<title>Rolls — проекты</title>
+<link rel="icon" href="ava.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800;900&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: уверенный и короткий, как у человека, который сам делает весь проект
+   IDEA: рабочий стол мака ночью: верхняя панель, окна-разделы, папки и док
+   PICTURE: котик Rolls из своего эмодзи-пака выглядывает из пакета в главном окне
+   COLOUR and TYPE: монохром #050507 / серебро, зелёная точка «открыт»; Unbounded / Manrope / JetBrains Mono
+   LAYOUT: меню-бар, окно профиля, папки, бегущая строка, окна разделов, связь, док */
+:root{color-scheme:dark;--bg:#050507;--card:rgba(255,255,255,.035);--win:rgba(13,14,18,.78);--ink:#f1f3f8;--mute:#8d8f93;--soft:#c9cbcf;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--green:#38e07b;--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.45,.5,1);--h:Unbounded,"Arial Black",sans-serif;--m:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:60px;overflow-x:clip}
+html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;padding-top:40px}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:10px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:max(4vw,14px)}
+.mono{font:400 12px var(--m);color:var(--mute)}
+
+/* background */
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-3;opacity:.4;transition:opacity 1.6s var(--ease)}
+#bg.off{opacity:0}
+.fallback{position:fixed;inset:0;z-index:-4;background:radial-gradient(70% 60% at 30% 20%,#14161d,transparent 70%),radial-gradient(60% 50% at 80% 80%,#101218,transparent 70%),var(--bg)}
+.grain{position:fixed;inset:-50%;z-index:-1;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.vig{position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 40%,rgba(5,5,7,.85))}
+
+/* mac menu bar */
+.menubar{position:fixed;top:0;left:0;right:0;z-index:40;height:40px;display:flex;align-items:center;gap:6px;padding:0 max(2vw,10px);background:rgba(18,19,24,.62);backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);border-bottom:1px solid var(--line);font:600 13.5px Manrope}
+.menubar .me{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:8px;font-weight:800}
+.menubar .me img{width:26px;height:26px;border-radius:7px;background:#1b1b20}
+.menubar nav{display:flex}
+.menubar nav a,.menubar .mi{padding:5px 10px;border-radius:7px;color:var(--soft);transition:background .3s,color .3s}
+.menubar nav a:hover,.menubar .me:hover{background:rgba(255,255,255,.1);color:#fff}
+.menubar .sp{flex:1}
+.menubar .st{display:flex;align-items:center;gap:7px;font:400 12px var(--m);color:var(--soft);padding:0 8px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:ping 2.4s var(--ease) infinite;flex:none}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(56,224,123,.6)}70%,100%{box-shadow:0 0 0 7px rgba(56,224,123,0)}}
+.lang{display:flex;padding:2px;border-radius:8px;background:rgba(255,255,255,.06);position:relative}
+.lang button{all:unset;cursor:pointer;position:relative;z-index:1;font:700 11.5px Manrope;padding:4px 9px;border-radius:6px;color:var(--mute);transition:color .4s var(--ease)}
+.lang button[aria-pressed=true]{color:#0a0a0c}
+.lang i{position:absolute;top:2px;bottom:2px;left:2px;width:calc(50% - 2px);border-radius:6px;background:#fff;transition:transform .5s var(--ease)}
+.lang.en i{transform:translateX(100%)}
+.clock{font:500 12.5px var(--m);color:var(--soft);padding:0 8px;white-space:nowrap}
+.menubar .tgm{display:grid;place-items:center;width:32px;height:28px;border-radius:7px;background:#fff;color:#0a0a0c;transition:transform .5s var(--ease)}
+.menubar .tgm:hover{transform:scale(1.06)}
+.menubar .tgm .i{width:16px;height:16px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:99px;font:700 15px Manrope;white-space:nowrap;cursor:pointer;border:0;transition:transform .6s var(--ease),background .4s,border-color .4s,box-shadow .6s var(--ease)}
+.btn.w{background:#fff;color:#0a0a0c;box-shadow:0 10px 30px -12px rgba(255,255,255,.5)}
+.btn.w:hover{transform:translateY(-2px);box-shadow:0 18px 40px -14px rgba(255,255,255,.6)}
+.btn.g{background:rgba(255,255,255,.04);border:1px solid var(--line2)}
+.btn.g:hover{border-color:rgba(255,255,255,.32);transform:translateY(-2px)}
+.btn .i{transition:transform .6s var(--ease)}
+.btn:hover .i.arr{transform:translateX(4px)}
+
+/* mac windows */
+.win{position:relative;border-radius:22px;border:1px solid var(--line2);background:var(--win);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 60px 120px -40px #000,inset 0 1px 0 rgba(255,255,255,.07)}
+.wbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:44px;padding:0 14px;border-bottom:1px solid var(--line);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y;transition:border-color .4s}
+.win.drag .wbar{cursor:grabbing}
+.win.min .wbar{border-color:transparent}
+.lights{display:flex;gap:8px}
+.lights button{all:unset;cursor:pointer;width:12px;height:12px;border-radius:50%;display:grid;place-items:center;font:800 9px/1 Manrope;color:transparent;position:relative;transition:color .2s,transform .3s var(--ease)}
+.lights button::after{content:"";position:absolute;inset:-8px}
+.lights button:nth-child(1){background:#ff5f57}.lights button:nth-child(2){background:#febc2e}.lights button:nth-child(3){background:#28c840}
+.lights:hover button{color:rgba(0,0,0,.6)}
+.lights button:active{transform:scale(.85)}
+.wt{font:400 12px var(--m);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb{display:grid;grid-template-rows:1fr;transition:grid-template-rows .7s var(--ease)}
+.win.min .wb{grid-template-rows:0fr}
+.wi{overflow:hidden}
+.wc{padding:clamp(22px,3.4vw,48px);transition:opacity .5s var(--ease),filter .5s}
+.win.min .wc{opacity:0;filter:blur(6px)}
+.win.max{margin-inline:calc(-1 * min(3vw,40px))}
+.win{transition:margin .7s var(--ease)}
+
+.sec{padding-top:clamp(56px,7vw,96px)}
+h2{font:800 clamp(28px,4vw,48px)/1.05 var(--h);letter-spacing:-.035em;margin:0 0 10px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 clamp(24px,3vw,36px)}
+.card{position:relative;border-radius:20px;border:1px solid var(--line);background:var(--card);overflow:hidden;transition:border-color .5s var(--ease),transform .7s var(--ease)}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(360px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.07),transparent 60%)}
+.card:hover::before{opacity:1}
+.card:hover{border-color:var(--line2)}
+.card h3{font:800 clamp(17px,1.6vw,21px)/1.15 var(--h);letter-spacing:-.02em;margin:0 0 6px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;align-items:center}
+.prof{display:inline-flex;align-items:center;gap:12px;padding:8px 18px 8px 8px;border-radius:20px;border:1px solid var(--line);background:var(--card)}
+.prof img{width:46px;height:46px;border-radius:14px;background:#1b1b20}
+.prof b{display:flex;align-items:center;gap:6px;font:800 16px var(--h)}
+.prof b svg{width:15px;height:15px;color:var(--soft)}
+.prof small{display:block;font:400 12px var(--m);color:var(--mute)}
+h1{font:800 clamp(38px,5vw,70px)/1.02 var(--h);letter-spacing:-.035em;margin:24px 0 20px}
+h1 .rot{display:inline-block;background:linear-gradient(180deg,#fff 20%,#8f929a);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.caret{display:inline-block;width:.06em;height:.82em;margin-left:.06em;background:#fff;vertical-align:-.04em;animation:blink 1.05s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.lead{font-size:clamp(16px,1.4vw,18px);color:var(--soft);max-width:44ch;margin:0 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:12px 36px;margin-top:32px;padding-top:22px;border-top:1px solid var(--line)}
+.stats b{display:block;font:800 clamp(17px,1.6vw,21px)/1.1 var(--h);letter-spacing:-.02em}
+.stats small{font:400 12px var(--m);color:var(--mute)}
+
+.stage{position:relative;aspect-ratio:1/.9;max-height:470px;width:100%}
+.stage::before{content:"";position:absolute;inset:8% 10%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.12),transparent);filter:blur(10px)}
+.catbtn{all:unset;position:absolute;left:50%;top:50%;width:min(64%,330px);aspect-ratio:370/372;translate:-50% -48%;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:1;perspective:700px}
+.catbtn:focus-visible{outline:2px solid #fff;outline-offset:8px;border-radius:30px}
+.catbtn img{width:100%;height:100%;display:block;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--fy,0px)) scale(var(--sc,1));transform-origin:50% 90%;filter:drop-shadow(0 30px 30px rgba(0,0,0,.6));will-change:transform}
+.catbtn.pop img{animation:pop .7s var(--spring)}
+@keyframes pop{0%{scale:1}25%{scale:1.12 .86}55%{scale:.94 1.08}100%{scale:1}}
+.cshadow{position:absolute;left:50%;bottom:6%;width:46%;height:16px;translate:-50% 0;border-radius:50%;background:rgba(0,0,0,.6);filter:blur(10px)}
+.say{position:absolute;left:62%;top:4%;z-index:3;padding:9px 14px;border-radius:16px 16px 16px 4px;background:#fff;color:#0a0a0c;font:700 14px Manrope;white-space:nowrap;opacity:0;transform:translateY(8px) scale(.9);transform-origin:0 100%;transition:opacity .35s var(--ease),transform .5s var(--spring);pointer-events:none}
+.say.on{opacity:1;transform:none}
+.fl{position:absolute;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:rgba(20,21,26,.8);border:1px solid var(--line2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 20px 40px -18px #000;animation:bob 7s ease-in-out infinite alternate;color:var(--soft);z-index:2}
+.fl svg.i{width:22px;height:22px}
+@keyframes bob{to{transform:translateY(-12px) rotate(3deg)}}
+.f1{left:0;top:44%}.f2{right:0;top:40%;animation-delay:-2s}.f3{left:8%;top:4%;animation-delay:-4s}.f4{right:6%;bottom:6%;animation-delay:-1s}
+.chip{position:absolute;z-index:2;padding:8px 13px;border-radius:12px;font:400 12px var(--m);color:var(--soft);background:rgba(12,13,17,.85);border:1px solid var(--line);white-space:nowrap;animation:bob 9s ease-in-out infinite alternate}
+.chip b{color:var(--green);font-weight:500}
+.c1{left:22%;top:-2%;animation-delay:-3s}.c2{left:2%;bottom:2%;animation-delay:-6s}
+
+/* folders */
+.folders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,400px) repeat(2,minmax(0,1fr));margin-top:clamp(22px,3vw,36px)}
+.folders i{grid-column:3}
+.folder{display:grid;justify-items:center;gap:8px;padding:10px;border-radius:16px;transition:background .4s var(--ease)}
+.folder:hover{background:rgba(255,255,255,.05)}
+.folder svg{width:76px;height:62px;transition:transform .6s var(--ease)}
+.folder:hover svg{transform:translateY(-4px) scale(1.04)}
+.folder span{font:400 12px var(--m);color:var(--soft);padding:2px 8px;border-radius:6px}
+.folder:hover span{background:#3b6ff5;color:#fff}
+
+/* marquee */
+.marq{margin-top:clamp(40px,6vw,70px);border-block:1px solid var(--line);background:rgba(255,255,255,.015);overflow:hidden;padding:20px 0;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.mt{display:flex;width:max-content;animation:mq 38s linear infinite}
+.mt span{font:800 clamp(22px,3vw,34px)/1 var(--h);letter-spacing:-.02em;padding-right:36px;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.3)}
+.mt span:nth-child(odd){color:var(--ink);-webkit-text-stroke:0}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.bento .card{padding:24px;display:flex;flex-direction:column;justify-content:flex-end;min-height:250px}
+.b1{grid-column:span 2}.b2{grid-row:span 2}
+.viz{flex:1;display:grid;place-items:center;margin-bottom:20px}
+.tl{display:flex;align-items:flex-start;width:min(100%,460px)}
+.tl .st{flex:none;display:grid;justify-items:center;gap:8px;width:84px;text-align:center}
+.tl .st i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#1a1d26;border:1px solid var(--line2);transition:background .6s var(--ease),color .6s;transition-delay:var(--d)}
+.tl .st i svg{width:16px;height:16px;opacity:.25;transition:opacity .6s;transition-delay:var(--d)}
+.tl .st b{font:700 13px Manrope}
+.tl .ln{flex:1;height:2px;margin-top:16px;background:var(--line);position:relative;overflow:hidden}
+.tl .ln::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:0;transition:transform .9s var(--ease);transition-delay:var(--d)}
+.in .tl .st i{background:#fff;color:#0a0a0c}.in .tl .st i svg{opacity:1}
+.in .tl .ln::after{transform:scaleX(1)}
+.list{display:grid;gap:8px;width:100%}
+.row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line);opacity:.35;transform:translateX(-8px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d)}
+.row .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.07)}
+.row .ic svg{width:16px;height:16px}
+.row b{flex:1;font:700 14px Manrope}
+.row .ok{color:var(--green);opacity:0;transform:scale(.4);transition:all .5s var(--ease);transition-delay:calc(var(--d) + .2s)}
+.in .row{opacity:1;transform:none}.in .row .ok{opacity:1;transform:none}
+.done{margin-top:6px;font:400 12px var(--m);color:var(--green);display:flex;align-items:center;gap:8px;opacity:0;transition:opacity .6s 1.4s}
+.in .done{opacity:1}
+.deal{display:flex;align-items:center;gap:10px;width:100%;max-width:300px}
+.deal span{padding:8px 12px;border-radius:12px;border:1px solid var(--line2);font:400 12px var(--m);color:var(--soft);white-space:nowrap}
+.deal .dl{flex:1;height:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 6px,transparent 6px 12px);background-size:24px 2px;animation:dash 1.2s linear infinite}
+@keyframes dash{to{background-position:24px 0}}
+.lng{display:flex;gap:10px}
+.lng span{font:800 30px var(--h);padding:14px 20px;border-radius:18px;border:1px solid var(--line2);background:rgba(255,255,255,.03)}
+.lng span:last-child{color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.5)}
+
+/* case */
+.case{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,3vw,40px);align-items:center}
+.case .lb{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.case .lb i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.case h3{font:900 clamp(38px,5vw,64px)/1 var(--h);letter-spacing:-.045em;margin:0 0 14px}
+.case p{font-size:16px;color:var(--soft);max-width:38ch;margin:0}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 26px}
+.pills span{font:400 11.5px var(--m);padding:6px 10px;border-radius:8px;border:1px solid var(--line);color:var(--soft);background:rgba(255,255,255,.03)}
+.vid{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:1280/714;border:1px solid var(--line2);box-shadow:0 40px 80px -30px #000}
+.vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.snd{all:unset;cursor:pointer;position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(5,5,7,.55);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .3s,transform .5s var(--ease)}
+.snd:hover{background:rgba(255,255,255,.18);transform:scale(1.06)}
+
+/* services */
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.svc .card{padding:22px;display:flex;flex-direction:column;gap:14px;min-height:240px}
+.svc .card:hover{transform:translateY(-4px)}
+.sh{display:flex;justify-content:space-between;align-items:flex-start}
+.sh i{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(150deg,#2b2e37,#121318);border:1px solid var(--line2);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto}
+.tags span{font:400 10.5px var(--m);text-transform:uppercase;padding:5px 8px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--soft)}
+.sf{display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.sf a{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:700;font-size:14px;min-height:36px}
+.sf a .i{width:16px;height:16px;transition:transform .5s var(--ease)}
+.sf a:hover .i{transform:translateX(4px)}
+
+/* contact */
+.contact{text-align:center;padding-block:clamp(20px,4vw,50px)}
+.contact img{width:96px;height:96px;margin:0 auto 10px;display:block}
+.contact h2{font-size:clamp(30px,4.6vw,56px);max-width:16ch;margin:0 auto 12px}
+.topics{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:26px auto 18px;max-width:760px}
+.topics a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line2);background:rgba(255,255,255,.03);font:700 14px Manrope;transition:background .4s,border-color .4s,transform .5s var(--ease)}
+.topics a:hover{background:rgba(255,255,255,.09);transform:translateY(-2px)}
+.topics a svg.i{width:16px;height:16px}
+.topics .btn{padding:0 20px}
+.note{display:inline-flex;align-items:center;gap:8px;font:400 12px var(--m);color:var(--mute)}
+.wm{font:900 clamp(70px,17vw,230px)/.8 var(--h);letter-spacing:-.05em;text-align:center;margin:clamp(30px,5vw,60px) 0 0;color:transparent;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 85%);-webkit-background-clip:text;background-clip:text;user-select:none;pointer-events:none}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;padding:18px 0 120px;font:400 12px var(--m);color:var(--mute)}
+footer a:hover{color:var(--ink)}
+
+/* dock */
+.dock{position:fixed;left:50%;bottom:14px;z-index:30;translate:-50% 0;display:flex;align-items:center;gap:2px;padding:6px;border-radius:22px;background:rgba(14,15,19,.72);border:1px solid var(--line2);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 20px 50px -20px #000,inset 0 1px 0 rgba(255,255,255,.08);transition:transform .8s var(--ease),opacity .8s;max-width:calc(100vw - 20px)}
+.dock.hide{transform:translateY(140%);opacity:0}
+.dock .ind{position:absolute;top:6px;bottom:6px;left:0;border-radius:16px;background:#fff;transition:transform .55s var(--ease),width .55s var(--ease);z-index:0}
+.dock a{position:relative;z-index:1;display:flex;align-items:center;height:46px;padding:0 13px;border-radius:16px;color:var(--soft);transition:color .45s var(--ease)}
+.dock a span{max-width:0;overflow:hidden;white-space:nowrap;font:700 13px Manrope;transition:max-width .55s var(--ease),margin .55s var(--ease)}
+.dock a.on{color:#0a0a0c}
+.dock a.on span{max-width:110px;margin-left:8px}
+.dock .sep{width:1px;height:26px;background:var(--line2);margin:0 4px}
+.dock .tgb{background:rgba(255,255,255,.1);color:#fff}
+
+/* reveal: windows open like on a mac */
+.rv{opacity:0;transform:translateY(30px);filter:blur(8px);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease),filter 1.1s var(--ease);transition-delay:var(--d,0s)}
+.win.rv{transform:translateY(40px) scale(.96)}
+.rv.in,.win.rv.in{opacity:1;transform:none;filter:none}
+.win.rv{transition:opacity 1.1s var(--ease),transform 1.1s var(--ease),filter 1.1s var(--ease),translate .9s var(--spring),margin .7s var(--ease);translate:var(--wx,0px) var(--wy,0px)}
+.win.rv.drag{transition:opacity 1.1s var(--ease),transform 1.1s var(--ease),filter 1.1s var(--ease)}
+.swap{transition:opacity .3s var(--ease)}
+body.sw .swap{opacity:0}
+
+@media(max-width:980px){
+  .menubar nav{display:none}
+  .folders{display:none}
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .stage{order:-1;max-width:440px;margin:0 auto}
+  .bento{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .b1{grid-column:span 2}.b2{grid-row:auto}
+  .case{grid-template-columns:minmax(0,1fr)}
+  .svc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-width:640px){
+  .menubar .st{display:none}
+  .bento,.svc{grid-template-columns:minmax(0,1fr)}
+  .b1{grid-column:auto}
+  .stats{grid-template-columns:repeat(2,auto);gap:16px 28px}
+  .cta .btn{flex:1 1 auto}
+  .chip{display:none}
+  .dock a{padding:0 12px}
+  .dock a.on span{max-width:0;margin:0}
+  .tl .st{width:70px}
+  .win{border-radius:18px}
+  .win.max{margin-inline:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .rv,.win.rv{opacity:1;transform:none;filter:none;transition:none}
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="fallback"></div>
+<canvas id="bg" class="off" aria-hidden="true"></canvas>
+<div class="vig"></div>
+<div class="grain"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></symbol>
+  <symbol id="case" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 13h18"/></symbol>
+  <symbol id="chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+  <symbol id="bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3.5"/><path d="M12 4v4M2 13v3M22 13v3"/><circle cx="9" cy="14" r="1.2"/><circle cx="15" cy="14" r="1.2"/></symbol>
+  <symbol id="pen" viewBox="0 0 24 24"><path d="M4 20l4.5-1L19 8.5 15.5 5 5 15.5z"/><path d="M13.5 7l3.5 3.5"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M10 9.2l5 2.8-5 2.8z"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="arr" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="mute" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></symbol>
+  <symbol id="vol" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="tg" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9-8.2c.4-.4-.1-.6-.6-.2L6.3 13 1.5 11.5c-1-.3-1.1-1 .2-1.5L20.5 2.8c.9-.3 1.7.2 1.4 1.5Z"/></symbol>
+  <symbol id="badge" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2l2.4 1.8 3-.2.9 2.9 2.5 1.7-1 2.8 1 2.8-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9L3.2 15.8l1-2.8-1-2.8 2.5-1.7.9-2.9 3 .2z"/><path stroke="#0a0a0c" stroke-width="2.2" fill="none" d="M8.5 12.2l2.4 2.4 4.6-4.9"/></symbol>
+  <symbol id="folder" viewBox="0 0 76 62">
+    <path d="M4 10a5 5 0 0 1 5-5h18l6 6h34a5 5 0 0 1 5 5v36a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="#6f747f"/>
+    <path d="M4 20a5 5 0 0 1 5-5h58a5 5 0 0 1 5 5v32a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="#9aa0ab"/>
+    <path d="M4 20a5 5 0 0 1 5-5h58a5 5 0 0 1 5 5v3H4z" fill="#b4bac4"/>
+  </symbol>
+</svg>
+
+<header class="menubar">
+  <a class="me" href="#home"><img src="ava.png" alt="">Rolls</a>
+  <nav>
+    <a href="#why" class="swap" data-en="Why me">Почему я</a>
+    <a href="#works" class="swap" data-en="Work">Работы</a>
+    <a href="#services" class="swap" data-en="Services">Услуги</a>
+    <a href="#contact" class="swap" data-en="Contact">Связь</a>
+  </nav>
+  <span class="sp"></span>
+  <span class="st"><span class="dot"></span><span class="swap" data-en="open for projects">открыт к проектам</span></span>
+  <div class="lang" id="lang" role="group" aria-label="Language"><i></i><button type="button" data-l="ru" aria-pressed="true">RU</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
+  <span class="clock" id="clock"></span>
+  <a class="tgm" href="https://t.me/coxzu" target="_blank" rel="noopener" aria-label="Telegram @coxzu"><svg class="i"><use href="#tg"/></svg></a>
+</header>
+
+<main>
+  <section class="wrap" id="home" style="padding-top:clamp(20px,4vw,48px)">
+    <div class="win rv">
+      <div class="wbar">
+        <span class="lights"><button type="button" aria-label="Свернуть">×</button><button type="button" aria-label="Свернуть">–</button><button type="button" aria-label="Развернуть">+</button></span>
+        <span class="wt swap" data-en="rolls — profile">rolls — профиль</span><span></span>
+      </div>
+      <div class="wb"><div class="wi"><div class="wc hero">
+        <div>
+          <div class="prof rv" style="--d:.1s">
+            <img src="ava.png" alt="">
+            <span><b>Rolls <svg><use href="#badge"/></svg></b><small class="swap" data-en="@coxzu · code, design, video">@coxzu · код, дизайн, видео</small></span>
+          </div>
+          <h1 class="rv" style="--d:.16s"><span class="swap" data-en="From idea —">Из идеи —</span><br><span class="rot" id="rot">в Mini App</span><span class="caret" aria-hidden="true"></span></h1>
+          <p class="lead rv swap" style="--d:.22s" data-en="I build bold projects: Mini Apps, Telegram bots, websites, design and promo videos. One person, from idea to launch.">Делаю крутые проекты: Mini App, Telegram-боты, сайты, дизайн и рекламные видео. Один человек — от идеи до запуска.</p>
+          <div class="cta rv" style="--d:.28s">
+            <a class="btn w" href="#contact"><span class="swap" data-en="Tell me your idea">Рассказать идею</span><svg class="i arr"><use href="#arr"/></svg></a>
+            <a class="btn g" href="#works"><span class="swap" data-en="See my work">Смотреть работу</span></a>
+          </div>
+          <div class="stats rv" style="--d:.34s">
+            <div><b class="swap" data-en="Negotiable">Договорная</b><small class="swap" data-en="price">цена</small></div>
+            <div><b class="swap" data-en="ASAP">Быстро</b><small class="swap" data-en="as fast as possible">максимально</small></div>
+            <div><b>RU · EN</b><small class="swap" data-en="languages">языки</small></div>
+          </div>
+        </div>
+        <div class="stage rv" style="--d:.2s">
+          <div class="fl f1" aria-hidden="true"><svg class="i"><use href="#grid"/></svg></div>
+          <div class="fl f2" aria-hidden="true"><svg class="i"><use href="#pen"/></svg></div>
+          <div class="fl f3" aria-hidden="true"><svg class="i"><use href="#bot"/></svg></div>
+          <div class="fl f4" aria-hidden="true"><svg class="i"><use href="#play"/></svg></div>
+          <div class="chip c1" aria-hidden="true">~ % rolls deploy <b>✓</b></div>
+          <div class="chip c2" aria-hidden="true">render promo.mp4 <b>100%</b></div>
+          <div class="cshadow"></div>
+          <div class="say" id="say" aria-live="polite"></div>
+          <button class="catbtn" id="catbtn" type="button" aria-label="Котик Rolls"><img id="catimg" src="cat.webp" alt="Котик Rolls в пакете" width="370" height="372" draggable="false"></button>
+        </div>
+      </div></div></div>
+    </div>
+    <nav class="folders rv" style="--d:.3s" aria-label="Folders">
+      <a class="folder" href="#why"><svg><use href="#folder"/></svg><span class="swap" data-en="why me">почему я</span></a>
+      <a class="folder" href="#works"><svg><use href="#folder"/></svg><span class="swap" data-en="work">работы</span></a>
+      <i aria-hidden="true"></i>
+      <a class="folder" href="#services"><svg><use href="#folder"/></svg><span class="swap" data-en="services">услуги</span></a>
+      <a class="folder" href="#contact"><svg><use href="#folder"/></svg><span class="swap" data-en="contact">связь</span></a>
+    </nav>
+  </section>
+
+  <div class="marq" aria-hidden="true"><div class="mt" id="mt"></div></div>
+
+  <section class="wrap sec" id="why">
+    <div class="win rv">
+      <div class="wbar">
+        <span class="lights"><button type="button" aria-label="Свернуть">×</button><button type="button" aria-label="Свернуть">–</button><button type="button" aria-label="Развернуть">+</button></span>
+        <span class="wt swap" data-en="why_me.txt">почему_я.txt</span><span></span>
+      </div>
+      <div class="wb"><div class="wi"><div class="wc">
+        <h2 class="swap" data-en="Fast, direct, no middlemen">Быстро, напрямую, без лишних людей</h2>
+        <p class="sub swap" data-en="You talk to the one who builds it.">Общаешься с тем, кто делает проект.</p>
+        <div class="bento">
+          <div class="card b1 rv">
+            <div class="viz"><div class="tl">
+              <div class="st" style="--d:.1s"><i><svg class="i"><use href="#chat"/></svg></i><b class="swap" data-en="Idea">Идея</b></div>
+              <div class="ln" style="--d:.3s"></div>
+              <div class="st" style="--d:.7s"><i><svg class="i"><use href="#pen"/></svg></i><b class="swap" data-en="Prototype">Прототип</b></div>
+              <div class="ln" style="--d:.9s"></div>
+              <div class="st" style="--d:1.3s"><i><svg class="i"><use href="#check"/></svg></i><b class="swap" data-en="Launch">Запуск</b></div>
+            </div></div>
+            <h3 class="swap" data-en="As fast as possible">Максимально быстро</h3>
+            <p class="swap" data-en="No queues and approvals: you see progress right away.">Без очередей и согласований: прогресс видно сразу.</p>
+          </div>
+          <div class="card b2 rv" style="--d:.08s">
+            <div class="viz"><div class="list">
+              <div class="row" style="--d:.1s"><span class="ic"><svg class="i"><use href="#bot"/></svg></span><b class="swap" data-en="Telegram bot">Telegram-бот</b><svg class="i ok"><use href="#check"/></svg></div>
+              <div class="row" style="--d:.3s"><span class="ic"><svg class="i"><use href="#grid"/></svg></span><b>Mini App</b><svg class="i ok"><use href="#check"/></svg></div>
+              <div class="row" style="--d:.5s"><span class="ic"><svg class="i"><use href="#globe"/></svg></span><b class="swap" data-en="Website">Сайт</b><svg class="i ok"><use href="#check"/></svg></div>
+              <div class="row" style="--d:.7s"><span class="ic"><svg class="i"><use href="#pen"/></svg></span><b class="swap" data-en="Design">Дизайн</b><svg class="i ok"><use href="#check"/></svg></div>
+              <div class="row" style="--d:.9s"><span class="ic"><svg class="i"><use href="#play"/></svg></span><b class="swap" data-en="Promo video">Рекламное видео</b><svg class="i ok"><use href="#check"/></svg></div>
+              <div class="done"><span class="dot"></span><span class="swap" data-en="project ready">проект готов</span></div>
+            </div></div>
+            <h3 class="swap" data-en="One pair of hands">Одни руки — весь проект</h3>
+            <p class="swap" data-en="Code, design and the promo video, all in one place.">Код, дизайн и рекламный ролик в одном месте.</p>
+          </div>
+          <div class="card rv" style="--d:.12s">
+            <div class="viz"><div class="deal"><span class="swap" data-en="task">задача</span><i class="dl"></i><span class="swap" data-en="budget">бюджет</span></div></div>
+            <h3 class="swap" data-en="Negotiable price">Цена договорная</h3>
+            <p class="swap" data-en="We discuss the task and agree on a price that works.">Обсуждаем задачу и находим цену, которая подходит.</p>
+          </div>
+          <div class="card rv" style="--d:.16s">
+            <div class="viz"><div class="lng"><span>RU</span><span>EN</span></div></div>
+            <h3 class="swap" data-en="Two languages">Два языка</h3>
+            <p class="swap" data-en="I work in Russian and English.">Работаю на русском и английском.</p>
+          </div>
+        </div>
+      </div></div></div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="works">
+    <div class="win rv">
+      <div class="wbar">
+        <span class="lights"><button type="button" aria-label="Свернуть">×</button><button type="button" aria-label="Свернуть">–</button><button type="button" aria-label="Развернуть">+</button></span>
+        <span class="wt">AdBoard.mov</span><span></span>
+      </div>
+      <div class="wb"><div class="wi"><div class="wc">
+        <h2 class="swap" data-en="Already live in Telegram">Уже работает в Telegram</h2>
+        <p class="sub swap" data-en="A fresh project. Turn on the sound.">Свежий проект. Включи звук.</p>
+        <div class="case">
+          <div>
+            <div class="lb"><i><svg class="i"><use href="#grid"/></svg></i><span class="mono">Telegram Mini App · bot</span></div>
+            <h3>AdBoard</h3>
+            <p class="swap" data-en="A Telegram ad exchange. Buy, sell, publish a post in a channel and withdraw TON to your wallet.">Биржа рекламы в Telegram. Купи, продай, размести пост в канале и выводи TON на кошелёк.</p>
+            <div class="pills"><span>Mini App</span><span class="swap" data-en="TON payouts">вывод TON</span><span class="swap" data-en="auto-posting">автопостинг</span><span class="swap" data-en="anonymous mode">анонимность</span></div>
+            <a class="btn w" href="https://t.me/konfaadbot" target="_blank" rel="noopener"><svg class="i"><use href="#tg"/></svg><span class="swap" data-en="Open @konfaadbot">Открыть @konfaadbot</span></a>
+          </div>
+          <div class="vid">
+            <video id="vid" src="adboard.mp4" poster="adboard-poster.jpg" muted loop playsinline preload="metadata" aria-label="AdBoard promo video"></video>
+            <button class="snd" id="snd" type="button" aria-label="Sound on" aria-pressed="false"><svg class="i"><use href="#mute"/></svg></button>
+          </div>
+        </div>
+      </div></div></div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="services">
+    <div class="win rv">
+      <div class="wbar">
+        <span class="lights"><button type="button" aria-label="Свернуть">×</button><button type="button" aria-label="Свернуть">–</button><button type="button" aria-label="Развернуть">+</button></span>
+        <span class="wt swap" data-en="services — Finder">услуги — Finder</span><span></span>
+      </div>
+      <div class="wb"><div class="wi"><div class="wc">
+        <h2 class="swap" data-en="What I can build">Что могу сделать</h2>
+        <p class="sub swap" data-en="Tap “Discuss”: the message is already typed.">Жми «Обсудить» — сообщение уже набрано.</p>
+        <div class="svc" id="svc"></div>
+      </div></div></div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="contact">
+    <div class="win rv">
+      <div class="wbar">
+        <span class="lights"><button type="button" aria-label="Свернуть">×</button><button type="button" aria-label="Свернуть">–</button><button type="button" aria-label="Развернуть">+</button></span>
+        <span class="wt">Telegram — @coxzu</span><span></span>
+      </div>
+      <div class="wb"><div class="wi"><div class="wc contact">
+        <img src="cat.webp" alt="" loading="lazy">
+        <h2 class="swap" data-en="Message me and let’s launch your idea">Напиши — и запустим твою идею</h2>
+        <p class="sub swap" style="margin:0" data-en="Pick a topic: the message is already typed.">Выбери тему — сообщение уже набрано.</p>
+        <div class="topics" id="topics"></div>
+        <span class="note"><span class="dot"></span><span class="swap" data-en="price negotiable · as fast as possible">цена договорная · делаю максимально быстро</span></span>
+      </div></div></div>
+    </div>
+    <div class="wm" aria-hidden="true">ROLLS</div>
+    <footer>
+      <span>© 2026 Rolls · Mini App, bots, web, design, video</span>
+      <a href="https://t.me/coxzu" target="_blank" rel="noopener">t.me/coxzu</a>
+    </footer>
+  </section>
+</main>
+
+<nav class="dock" id="dock" aria-label="Sections">
+  <i class="ind" id="ind"></i>
+  <a href="#home" data-s="home" class="on"><svg class="i"><use href="#home"/></svg><span class="swap" data-en="Home">Главная</span></a>
+  <a href="#why" data-s="why"><svg class="i"><use href="#user"/></svg><span class="swap" data-en="Why me">Почему я</span></a>
+  <a href="#works" data-s="works"><svg class="i"><use href="#grid"/></svg><span class="swap" data-en="Work">Работы</span></a>
+  <a href="#services" data-s="services"><svg class="i"><use href="#case"/></svg><span class="swap" data-en="Services">Услуги</span></a>
+  <a href="#contact" data-s="contact"><svg class="i"><use href="#chat"/></svg><span class="swap" data-en="Contact">Связь</span></a>
+  <i class="sep"></i>
+  <a class="tgb" href="https://t.me/coxzu" target="_blank" rel="noopener" aria-label="Telegram @coxzu"><svg class="i"><use href="#tg"/></svg></a>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+{
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const TG = 'https://t.me/coxzu';
+  const tgLink = t => `${TG}?text=${encodeURIComponent(t)}`;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ico = id => `<svg class="i"><use href="#${id}"/></svg>`;
+
+  const T = {
+    ru: {
+      rot: ['в Mini App', 'в бота', 'в сайт', 'в дизайн', 'в рекламу'],
+      marq: ['Mini App', 'Telegram-боты', 'Сайты', 'Дизайн', 'Рекламные видео', 'Rolls'],
+      price: 'Цена — договорная', talk: 'Обсудить', hi: 'Привет! Хочу обсудить: ',
+      svc: [
+        ['bot', 'Telegram-бот', 'Магазины, биржи, рассылки, приём оплаты и админка.', ['оплата', 'админка', 'рассылки']],
+        ['grid', 'Mini App', 'Приложение прямо внутри Telegram: сервис, магазин или игра.', ['mini app', 'ton', 'анимации']],
+        ['globe', 'Сайт / лендинг', 'Быстрый адаптивный сайт с заявками прямо в Telegram.', ['адаптив', 'заявки в tg', 'домен']],
+        ['pen', 'Дизайн', 'Интерфейсы, баннеры, оформление каналов и ботов.', ['ui', 'баннеры', 'стиль']],
+        ['play', 'Рекламное видео', 'Короткие промо-ролики и моушн для продукта и соцсетей.', ['промо', 'моушн', 'монтаж']],
+        ['spark', 'Свой вариант', 'Опиши идею — придумаю, как её сделать.', ['обсудим']]
+      ],
+      topics: [['bot', 'Нужен бот'], ['grid', 'Mini App'], ['globe', 'Нужен сайт'], ['pen', 'Дизайн'], ['play', 'Видео']],
+      write: 'Написать @coxzu', title: 'Rolls — проекты',
+      say: ['мяу', 'го делать проект', '@coxzu на связи', 'это мой пакет', 'Mini App? легко'],
+      loc: 'ru-RU'
+    },
+    en: {
+      rot: ['to a Mini App', 'to a bot', 'to a website', 'to a design', 'to an ad'],
+      marq: ['Mini Apps', 'Telegram bots', 'Websites', 'Design', 'Promo videos', 'Rolls'],
+      price: 'Price — negotiable', talk: 'Discuss', hi: 'Hi! I’d like to discuss: ',
+      svc: [
+        ['bot', 'Telegram bot', 'Shops, exchanges, mailings, payments and an admin panel.', ['payments', 'admin', 'mailings']],
+        ['grid', 'Mini App', 'An app right inside Telegram: a service, a shop or a game.', ['mini app', 'ton', 'motion']],
+        ['globe', 'Website / landing', 'A fast responsive site with leads sent straight to Telegram.', ['responsive', 'leads to tg', 'domain']],
+        ['pen', 'Design', 'Interfaces, banners, channel and bot branding.', ['ui', 'banners', 'style']],
+        ['play', 'Promo video', 'Short promo clips and motion for your product and socials.', ['promo', 'motion', 'editing']],
+        ['spark', 'Something else', 'Describe the idea and I’ll figure out how to build it.', ['let’s talk']]
+      ],
+      topics: [['bot', 'Need a bot'], ['grid', 'Mini App'], ['globe', 'Need a website'], ['pen', 'Design'], ['play', 'Video']],
+      write: 'Message @coxzu', title: 'Rolls — projects',
+      say: ['meow', 'let’s build something', '@coxzu is online', 'hey, that’s my bag', 'Mini App? easy'],
+      loc: 'en-GB'
+    }
+  };
+  let lang = 'ru';
+
+  // card spotlight
+  const bindSpot = () => $$('.card').forEach(c => {
+    if (c.dataset.sp) return; c.dataset.sp = 1;
+    c.addEventListener('pointermove', e => {
+      const r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      c.style.setProperty('--my', `${e.clientY - r.top}px`);
+    });
+  });
+
+  const render = () => {
+    const t = T[lang];
+    $('#svc').innerHTML = t.svc.map(([ic, n, d, tags], i) => `
+      <div class="card rv in" style="--d:${i * .05}s">
+        <div class="sh"><i>${ico(ic)}</i><span class="mono">0${i + 1}</span></div>
+        <div><h3>${esc(n)}</h3><p>${esc(d)}</p></div>
+        <div class="tags">${tags.map(x => `<span>${esc(x)}</span>`).join('')}</div>
+        <div class="sf"><span>${esc(t.price)}</span><a href="${tgLink(t.hi + n)}" target="_blank" rel="noopener">${esc(t.talk)}${ico('arr')}</a></div>
+      </div>`).join('');
+    $('#topics').innerHTML = t.topics.map(([ic, n]) => `<a href="${tgLink(t.hi + n)}" target="_blank" rel="noopener">${ico(ic)}${esc(n)}</a>`).join('') +
+      `<a class="btn w" href="${TG}" target="_blank" rel="noopener">${ico('tg')}${esc(t.write)}</a>`;
+    const m = t.marq.map(x => `<span>${esc(x)}</span>`).join('');
+    $('#mt').innerHTML = m + m + m + m;
+    document.title = t.title;
+    bindSpot();
+  };
+
+  // clock in the menu bar
+  const clock = $('#clock');
+  const tick = () => {
+    const d = new Date();
+    const wd = d.toLocaleDateString(T[lang].loc, {weekday: 'short'});
+    const tm = d.toLocaleTimeString(T[lang].loc, {hour: '2-digit', minute: '2-digit'});
+    clock.textContent = `${wd.charAt(0).toUpperCase() + wd.slice(1).replace('.', '')} ${tm}`;
+  };
+  setInterval(tick, 15000);
+
+  // language
+  const swaps = $$('.swap');
+  swaps.forEach(el => { el.dataset.ru = el.innerHTML; });
+  try { lang = localStorage.getItem('rolls-lang') || (/^(ru|uk|be|kk)/i.test(navigator.language || '') ? 'ru' : 'en'); } catch (e) {}
+  const langBox = $('#lang');
+  let rotI = 0;
+  const rot = $('#rot');
+  const apply = l => {
+    lang = l;
+    document.documentElement.lang = l;
+    swaps.forEach(el => { el.innerHTML = l === 'en' ? el.dataset.en : el.dataset.ru; });
+    $$('#lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === l)));
+    langBox.classList.toggle('en', l === 'en');
+    render(); tick();
+    rotI = 0; rot.textContent = T[l].rot[0];
+    try { localStorage.setItem('rolls-lang', l); } catch (e) {}
+    requestAnimationFrame(moveInd);
+  };
+  $$('#lang button').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.l === lang) return;
+    langBox.classList.toggle('en', b.dataset.l === 'en');
+    document.body.classList.add('sw');
+    setTimeout(() => { apply(b.dataset.l); document.body.classList.remove('sw'); }, 240);
+  }));
+
+  // typing rotator
+  const typeLoop = async () => {
+    for (;;) {
+      await wait(2200);
+      const cur = T[lang].rot[rotI % T[lang].rot.length];
+      for (let i = cur.length; i >= 2; i--) { rot.textContent = cur.slice(0, i - 1); await wait(38); }
+      rotI++;
+      const nx = T[lang].rot[rotI % T[lang].rot.length];
+      for (let i = 2; i <= nx.length; i++) { rot.textContent = nx.slice(0, i); await wait(62); }
+    }
+  };
+
+  // dock (declared before apply runs moveInd)
+  const dock = $('#dock'), ind = $('#ind');
+  const links = $$('#dock a[data-s]');
+  let active = 'home';
+  function moveInd() {
+    const a = links.find(l => l.dataset.s === active);
+    if (!a) return;
+    ind.style.width = a.offsetWidth + 'px';
+    ind.style.transform = `translateX(${a.offsetLeft}px)`;
+  }
+
+  apply(lang);
+  $$('#svc .rv').forEach(el => el.classList.remove('in'));
+  if (!still) typeLoop();
+
+  const setActive = s => {
+    if (s === active) return;
+    active = s;
+    links.forEach(l => l.classList.toggle('on', l.dataset.s === s));
+    const t0 = performance.now();
+    const follow = () => { moveInd(); if (performance.now() - t0 < 600) requestAnimationFrame(follow); };
+    follow();
+  };
+  const secIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setActive(e.target.id); }), {rootMargin: '-45% 0px -50% 0px'});
+  ['home', 'why', 'works', 'services', 'contact'].forEach(id => secIO.observe(document.getElementById(id)));
+  addEventListener('resize', moveInd);
+  if (document.fonts) document.fonts.ready.then(moveInd);
+  moveInd();
+
+  // reveal
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), {threshold: .1, rootMargin: '0px 0px -6% 0px'});
+  $$('.rv').forEach(el => io.observe(el));
+
+  // smooth scroll
+  let lenis = null;
+  if (!still && window.Lenis) {
+    try {
+      lenis = new Lenis({lerp: .085, smoothWheel: true, wheelMultiplier: .95});
+      const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
+      requestAnimationFrame(raf);
+    } catch (e) { lenis = null; }
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const el = document.querySelector(a.getAttribute('href'));
+    if (!el) return;
+    e.preventDefault();
+    const w = el.querySelector('.win.min');
+    if (w) w.classList.remove('min');
+    if (lenis) lenis.scrollTo(el, {offset: -50, duration: 1.4});
+    else el.scrollIntoView({behavior: still ? 'auto' : 'smooth'});
+  });
+
+  // dock hides while scrolling down
+  let lastY = 0, ticking = false;
+  const onScroll = () => {
+    const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    if (y > lastY + 4 && y > 400 && y < max - 200) dock.classList.add('hide');
+    if (y < lastY - 4 || y < 400 || y >= max - 200) dock.classList.remove('hide');
+    lastY = y; ticking = false;
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, {passive: true});
+
+  // mac windows: traffic lights + drag with spring back
+  $$('.win').forEach(win => {
+    const bar = win.querySelector('.wbar');
+    const [r, y, g] = win.querySelectorAll('.lights button');
+    const toggleMin = () => win.classList.toggle('min');
+    r.addEventListener('click', toggleMin);
+    y.addEventListener('click', toggleMin);
+    g.addEventListener('click', () => { if (win.classList.contains('min')) win.classList.remove('min'); else win.classList.toggle('max'); });
+    bar.addEventListener('dblclick', e => { if (!e.target.closest('.lights')) toggleMin(); });
+    let drag = null;
+    bar.addEventListener('pointerdown', e => {
+      if (e.target.closest('.lights') || e.pointerType !== 'mouse') return;
+      drag = [e.clientX, e.clientY]; win.classList.add('drag'); bar.setPointerCapture(e.pointerId);
+    });
+    bar.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const damp = v => Math.sign(v) * Math.min(Math.abs(v) * .55, 140);
+      win.style.setProperty('--wx', `${damp(e.clientX - drag[0])}px`);
+      win.style.setProperty('--wy', `${damp(e.clientY - drag[1])}px`);
+    });
+    const drop = () => {
+      if (!drag) return; drag = null; win.classList.remove('drag');
+      win.style.setProperty('--wx', '0px'); win.style.setProperty('--wy', '0px');
+    };
+    bar.addEventListener('pointerup', drop); bar.addEventListener('pointercancel', drop);
+  });
+
+  // cat: floats, leans toward the pointer, pops and talks on click
+  const catbtn = $('#catbtn'), catimg = $('#catimg'), say = $('#say');
+  let tx = 0, ty = 0, cx = 0, cy = 0, mx = 0, my = 0;
+  addEventListener('pointermove', e => {
+    tx = (e.clientX / innerWidth - .5) * 2; ty = (e.clientY / innerHeight - .5) * 2;
+  }, {passive: true});
+  const catLoop = t => {
+    cx += (tx - cx) * .06; cy += (ty - cy) * .06;
+    mx += (tx - mx) * .02; my += (ty - my) * .02;
+    catimg.style.setProperty('--ry', `${cx * 12}deg`);
+    catimg.style.setProperty('--rx', `${-cy * 8}deg`);
+    catimg.style.setProperty('--fy', `${Math.sin(t / 900) * 6}px`);
+    requestAnimationFrame(catLoop);
+  };
+  if (!still) requestAnimationFrame(catLoop);
+  let li = 0, sayT = 0;
+  catbtn.addEventListener('click', () => {
+    const lines = T[lang].say;
+    say.textContent = lines[li++ % lines.length];
+    say.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => say.classList.remove('on'), 2200);
+    catbtn.classList.remove('pop'); void catbtn.offsetWidth; catbtn.classList.add('pop');
+  });
+
+  // video
+  const vid = $('#vid'), snd = $('#snd');
+  snd.addEventListener('click', () => {
+    vid.muted = !vid.muted;
+    if (!vid.muted) { vid.currentTime = 0; vid.play().catch(() => { vid.muted = true; }); }
+    snd.querySelector('use').setAttribute('href', vid.muted ? '#mute' : '#vol');
+    snd.setAttribute('aria-pressed', String(!vid.muted));
+    snd.setAttribute('aria-label', vid.muted ? 'Sound on' : 'Sound off');
+  });
+  const vio = new IntersectionObserver(([e]) => { if (e.isIntersecting) vid.play().catch(() => {}); else vid.pause(); }, {threshold: .25});
+  vio.observe(vid);
+
+  // background: flowing light lines (WebGL, half resolution)
+  const cv = $('#bg');
+  const gl = cv.getContext('webgl', {antialias: false, alpha: false, powerPreference: 'low-power'});
+  if (gl) {
+    const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+    const fs = `precision mediump float;uniform vec2 r;uniform float t;uniform vec2 m;
+      float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+      float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
+      void main(){vec2 uv=gl_FragCoord.xy/r.y*1.5+m*.08;float s=t*.035;
+        vec2 q=vec2(fbm(uv+vec2(s,0.)),fbm(uv+vec2(5.2,1.3)-s));
+        vec2 w=vec2(fbm(uv+2.*q+vec2(1.7,9.2)+s*.6),fbm(uv+2.*q+vec2(8.3,2.8)));
+        float f=fbm(uv+2.4*w);
+        float c=abs(fract(f*6.)-.5);
+        float line=smoothstep(.07,.0,c)*.9+smoothstep(.22,.0,c)*.18;
+        line*=smoothstep(.15,.65,length(w));
+        vec3 col=vec3(.02,.02,.028)+vec3(.82,.85,.92)*line;
+        gl_FragColor=vec4(col,1.);}`;
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(pr);
+    if (gl.getProgramParameter(pr, gl.LINK_STATUS)) {
+      gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(pr, 'p');
+      gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      const uR = gl.getUniformLocation(pr, 'r'), uT = gl.getUniformLocation(pr, 't'), uM = gl.getUniformLocation(pr, 'm');
+      const size = () => {
+        const k = Math.min(devicePixelRatio || 1, 2) * .5;
+        cv.width = Math.round(innerWidth * k); cv.height = Math.round(innerHeight * k);
+        gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(uR, cv.width, cv.height);
+      };
+      size(); addEventListener('resize', size);
+      const t0 = performance.now();
+      const draw = () => {
+        gl.uniform1f(uT, (performance.now() - t0) / 1000 + 20);
+        gl.uniform2f(uM, mx, -my);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+      const loop = () => { if (!document.hidden) draw(); requestAnimationFrame(loop); };
+      if (still) draw(); else loop();
+      requestAnimationFrame(() => cv.classList.remove('off'));
+    }
+  }
+}
+</script>
+</body>
+</html>
